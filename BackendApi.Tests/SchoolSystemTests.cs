@@ -108,6 +108,16 @@ public class SchoolSystemTests : IClassFixture<CustomWebApplicationFactory<Backe
     }
 
     [Fact]
+    public async Task Liveness_And_Readiness_Endpoints_Are_Public()
+    {
+        var live = await _client.GetAsync("/health/live");
+        var ready = await _client.GetAsync("/health/ready");
+
+        live.StatusCode.Should().Be(HttpStatusCode.OK);
+        ready.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
     public async Task Teacher_Cannot_Create_Assignment_Outside_Allocation()
     {
         await SeedAcademicContextAsync(1100, "teacher-outside@school.com", "student-outside@school.com", addAllocation: false);
