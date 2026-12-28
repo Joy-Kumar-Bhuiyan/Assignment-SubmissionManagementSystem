@@ -6,7 +6,7 @@ COPY FrontendWeb/ ./
 ARG VITE_DEMO_MODE=true
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend
+FROM mcr.microsoft.com/dotnet/sdk:10.0.302 AS backend
 WORKDIR /src
 COPY global.json Directory.Build.props ./
 COPY BackendApi/BackendApi.csproj BackendApi/
