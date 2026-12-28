@@ -119,6 +119,14 @@ Open `http://localhost:5173`. Vite proxies `/api` to the local HTTPS API.
 
 ## Configuration
 
+### Portfolio demo deployment
+
+`Dockerfile` builds the React UI and ASP.NET Core API into one web service. `render.yaml` provisions that service and a PostgreSQL database on Render's free plans. Connect this repository as a Render Blueprint to deploy it. The application applies migrations and seeds a small fictional classroom on first start. The login page offers Admin, Teacher, and Student demo accounts; the shared demo is for sample data only.
+
+Render's free PostgreSQL databases expire after 30 days, so this Blueprint is suitable for a short-lived demonstration. Use a durable database plan before putting its link on a long-lived CV or portfolio. Do not connect this public demo to a database containing real student information.
+
+For a production deployment, disable demo seeding, replace the public demo passwords, and supply a private PostgreSQL connection string and JWT signing key through the host's secret manager.
+
 Use .NET User Secrets locally or environment variables in deployment. Nested keys use double underscores in environment variables, for example `Jwt__Key`.
 
 | Setting | Required | Default | Purpose |

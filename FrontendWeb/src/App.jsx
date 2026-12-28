@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 
 // Helper function to safely parse arrays from standard JSON or EF Core $values wrapping
 const parseArrayData = (data) => {
@@ -521,6 +522,21 @@ export default function App() {
           <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', textAlign: 'center' }}>
             School Portal Login
           </h2>
+          {DEMO_MODE && (
+            <div style={{ marginBottom: '16px', fontSize: '14px', lineHeight: 1.5 }}>
+              <p>Shared portfolio demo. Use sample data only.</p>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {['Admin', 'Teacher', 'Student'].map((demoRole) => (
+                  <button key={demoRole} type="button" className="btn" onClick={() => {
+                    setLoginEmail(`${demoRole.toLowerCase()}@school.com`);
+                    setLoginPassword(`${demoRole}Demo!2026`);
+                  }}>
+                    Try {demoRole}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {loginError && <p style={{ color: '#dc2626', fontSize: '14px', marginBottom: '12px' }}>{loginError}</p>}
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>

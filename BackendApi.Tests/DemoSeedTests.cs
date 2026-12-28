@@ -34,5 +34,11 @@ public sealed class DemoSeedTests
             .Should().BeTrue();
         passwords.Verify("StudentDemo!2026", (await db.Users.SingleAsync(u => u.Email == "student@school.com")).PasswordHash)
             .Should().BeTrue();
+        (await db.Classes.CountAsync()).Should().Be(1);
+        (await db.Subjects.CountAsync()).Should().Be(1);
+        (await db.TeacherAllocations.CountAsync()).Should().Be(1);
+        (await db.Assignments.CountAsync()).Should().Be(2);
+        (await db.Submissions.CountAsync()).Should().Be(1);
+        (await db.Users.SingleAsync(u => u.Email == "student@school.com")).ClassId.Should().NotBeNull();
     }
 }

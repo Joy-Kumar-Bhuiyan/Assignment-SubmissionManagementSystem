@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Npgsql;
 using Serilog;
 
 namespace BackendApi;
@@ -33,6 +34,10 @@ public class Program
         else
         {
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                connectionString = ConnectionStringFromDatabaseUrl(builder.Configuration["DATABASE_URL"]);
+            }
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 throw new InvalidOperationException(
@@ -253,12 +258,15 @@ public class Program
         });
 
         app.UseSerilogRequestLogging();
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
         app.UseRateLimiter();
         app.UseCors("Frontend");
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapControllers();
         app.MapHealthChecks("/health").AllowAnonymous();
+        app.MapFallbackToFile("index.html");
 
         if (!app.Environment.IsEnvironment("Testing"))
         {
@@ -278,5 +286,38 @@ public class Program
         }
 
         await app.RunAsync();
+    }
+
+    public static string? ConnectionStringFromDatabaseUrl(string? databaseUrl)
+    {
+        if (string.IsNullOrWhiteSpace(databaseUrl)) return null;
+        if (!Uri.TryCreate(databaseUrl, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != "postgres" && uri.Scheme != "postgresql"))
+        {
+            throw new InvalidOperationException("DATABASE_URL must be a PostgreSQL URL.");
+        }
+
+        var credentials = uri.UserInfo.Split(':', 2);
+        if (credentials.Length != 2 || string.IsNullOrWhiteSpace(uri.Host) ||
+            string.IsNullOrWhiteSpace(uri.AbsolutePath.Trim('/')))
+        {
+            throw new InvalidOperationException("DATABASE_URL must include a host, database, username, and password.");
+        }
+
+        var connection = new NpgsqlConnectionStringBuilder
+        {
+            Host = uri.Host,
+            Port = uri.IsDefaultPort ? 5432 : uri.Port,
+            Database = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/')),
+            Username = Uri.UnescapeDataString(credentials[0]),
+            Password = Uri.UnescapeDataString(credentials[1])
+        };
+
+        if (uri.Query.Contains("sslmode=require", StringComparison.OrdinalIgnoreCase))
+        {
+            connection.SslMode = SslMode.Require;
+        }
+
+        return connection.ConnectionString;
     }
 }
